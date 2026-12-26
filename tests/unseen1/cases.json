@@ -1,0 +1,724 @@
+{
+ "N1": {
+  "case": {
+   "pn": "MS1135BAA312M5000R",
+   "issue": "none",
+   "bad": 5,
+   "total": 5,
+   "quote": "新一版板子 5 片全都没有时钟输出，换了两颗新片也一样。上一版用 MS1130 的时候没这个问题，其他地方没改过。",
+   "c": {
+    "oe": "vdd",
+    "ext": "diff100",
+    "rx": "none",
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.8,
+    "idd": 5,
+    "oe": 1.79
+   }
+  }
+ },
+ "N2": {
+  "case": {
+   "pn": "MS1130CA156M2500R",
+   "issue": "wave",
+   "goal": 80,
+   "quote": "边沿后面有振铃，过冲看着挺明显的，硬件评审不让过。是不是驱动太强了，要不要串电阻？",
+   "c": {
+    "oe": "vdd",
+    "ext": "diff100",
+    "rx": "none",
+    "bw": 6,
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.8,
+    "idd": 92,
+    "oe": 1.8
+   },
+   "runs": [
+    {
+     "name": "接收端 100Ω 上",
+     "file": "N2_a.csv",
+     "pt": "rx",
+     "sup": "board",
+     "state": "bad"
+    }
+   ]
+  }
+ },
+ "N3": {
+  "case": {
+   "pn": "MS1180BA491M5200R",
+   "issue": "jit",
+   "bad": 3,
+   "total": 1200,
+   "goal": 40,
+   "quote": "产线 1200 片里挑出 3 片抖动超标的，其他都在 30fs 以内。我们自己互换过了，数据都给你。",
+   "c": {
+    "oe": "vdd",
+    "ext": "diff100",
+    "rx": "none",
+    "ta": 25,
+    "inst": "pna",
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.8,
+    "idd": 83,
+    "oe": 1.8,
+    "rip": 6
+   },
+   "runs": [
+    {
+     "name": "不良片 原板",
+     "file": "N3_a.csv",
+     "jit": 57.9,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "chip": "#17",
+     "board": "A",
+     "sup": "all",
+     "pt": "pin"
+    },
+    {
+     "name": "好片 换到同一块板",
+     "file": "N3_b.csv",
+     "jit": 25.8,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "chip": "#22",
+     "board": "A",
+     "sup": "all",
+     "pt": "pin"
+    },
+    {
+     "name": "不良片 换到另一块板",
+     "jit": 57.1,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "chip": "#17",
+     "board": "B",
+     "sup": "all",
+     "pt": "pin"
+    }
+   ]
+  }
+ },
+ "N4": {
+  "case": {
+   "pn": "MS1135BBB156M2500R",
+   "issue": "drop",
+   "bad": 2,
+   "total": 60,
+   "perWeek": 1,
+   "quiet": 4,
+   "quote": "现场大概一周掉一次钟。上周五把片子换了，到现在 4 天没再出现，应该就是芯片的问题吧？能不能先出个 8D。",
+   "c": {
+    "oe": "vdd",
+    "ext": "diff100",
+    "rx": "none",
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 3.29,
+    "idd": 81,
+    "oe": 3.28
+   },
+   "runs": [
+    {
+     "name": "旧片",
+     "state": "bad",
+     "chip": "旧",
+     "board": "1"
+    },
+    {
+     "name": "新片",
+     "state": "ok",
+     "chip": "新",
+     "board": "1"
+    }
+   ]
+  }
+ },
+ "N5": {
+  "case": {
+   "pn": "MS1130CB491M5200R",
+   "issue": "jit",
+   "bad": 8,
+   "total": 8,
+   "goal": 40,
+   "claim": 26,
+   "quote": "抖动比手册大一倍，每片都这样。给芯片单独接了线性电源也没好，那就跟电源没关系，是你们芯片不达标。",
+   "c": {
+    "oe": "vdd",
+    "ext": "diff100",
+    "rx": "none",
+    "near": true,
+    "inst": "pna",
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.81,
+    "idd": 93,
+    "oe": 1.81,
+    "rip": 12,
+    "ripF": 1200
+   },
+   "runs": [
+    {
+     "name": "板上供电",
+     "file": "N5_a.csv",
+     "jit": 52.2,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "spurs": "1.2M -80.8; 2.4M -89.0; 3.6M -96.5",
+     "chip": "1",
+     "board": "1",
+     "sup": "board",
+     "pt": "pin"
+    },
+    {
+     "name": "芯片单独接线性电源",
+     "file": "N5_b.csv",
+     "jit": 51.0,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "spurs": "1.2M -81.1; 2.4M -89.3; 3.6M -96.1",
+     "chip": "1",
+     "board": "1",
+     "sup": "chip",
+     "pt": "pin"
+    },
+    {
+     "name": "整板改线性电源",
+     "file": "N5_c.csv",
+     "jit": 26.2,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "chip": "1",
+     "board": "1",
+     "sup": "all",
+     "pt": "pin"
+    }
+   ]
+  }
+ },
+ "N6": {
+  "case": {
+   "pn": "MS1150FB156M2500R",
+   "issue": "start",
+   "quote": "按下电源开关后 8ms 才有时钟出来，我们原来那颗晶振 2ms 就起来了，你们这个是不是起振有问题？FPGA 等 20ms 才开始配置。",
+   "c": {
+    "oe": "vdd",
+    "ext": "none",
+    "rx": "none",
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.8,
+    "idd": 158,
+    "oe": 1.8
+   },
+   "runs": [
+    {
+     "name": "上电",
+     "file": "N6_a.csv",
+     "sup": "board",
+     "pt": "pin"
+    }
+   ]
+  }
+ },
+ "N7": {
+  "case": {
+   "pn": "MS1150BA250M0000R",
+   "issue": "wave",
+   "bad": 12,
+   "total": 12,
+   "quote": "LVDS 差分幅度只有手册的一半，FPGA 偶尔锁不上，12 块板子都一样。波形倒是挺干净的。",
+   "c": {
+    "oe": "",
+    "ext": "diff100",
+    "rx": "maybe",
+    "bw": 8,
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.79,
+    "idd": 151,
+    "pp": 0.36
+   },
+   "runs": [
+    {
+     "name": "FPGA 管脚旁",
+     "file": "N7_a.csv",
+     "pt": "rx",
+     "sup": "board"
+    }
+   ]
+  }
+ },
+ "N8": {
+  "case": {
+   "pn": "MS1130BA312M5000R",
+   "issue": "jit",
+   "bad": 1,
+   "total": 2,
+   "goal": 50,
+   "claim": 25,
+   "quote": "同一块板，旧片 116fs，新片 25fs，说明旧片坏了。这一批 3000 片我们要求全部退货。",
+   "c": {
+    "oe": "vdd",
+    "ext": "diff100",
+    "rx": "none",
+    "inst": "pna",
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.8,
+    "idd": 80,
+    "oe": 1.8
+   },
+   "runs": [
+    {
+     "name": "旧片",
+     "file": "N8_a.csv",
+     "jit": 115.9,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "chip": "旧",
+     "board": "1",
+     "sup": "board",
+     "pt": "pin"
+    },
+    {
+     "name": "新片（外面实验室测）",
+     "jit": 25.4,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "chip": "新",
+     "board": "1",
+     "sup": "all",
+     "pt": "pin"
+    }
+   ]
+  }
+ },
+ "N9": {
+  "case": {
+   "pn": "MS1190BA312M5000R",
+   "issue": "none",
+   "bad": 3,
+   "total": 10,
+   "quote": "有 3 块板子没时钟，比较急，麻烦先给个结论。",
+   "c": {
+    "oe": "mcu"
+   }
+  }
+ },
+ "N10": {
+  "case": {
+   "pn": "MS1133EA156M312R",
+   "f": 156.25,
+   "issue": "wave",
+   "bad": 6,
+   "total": 6,
+   "quote": "要的是 156.25M，出来是 312.5M，是不是给我们烧错程序了？板子是原来 MS1130 的那版直接换料，2 脚原来不用，就近接地了。",
+   "c": {
+    "oe": "vdd",
+    "ext": "gnd50",
+    "rx": "none",
+    "bw": 8,
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.8,
+    "idd": 91,
+    "oe": 1.8
+   },
+   "runs": [
+    {
+     "name": "输出波形",
+     "file": "N10_a.csv",
+     "pt": "pin",
+     "sup": "board"
+    }
+   ]
+  }
+ },
+ "N11": {
+  "case": {
+   "pn": "MS1150AB1250M000R",
+   "issue": "wave",
+   "quote": "CML 输出不到 0.6V，边沿要 150ps 左右，手册写 50ps，而且基本是个正弦波。芯片驱动能力不够。",
+   "c": {
+    "oe": "vdd",
+    "ext": "diff100",
+    "rx": "none",
+    "bw": 1,
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.8,
+    "idd": 161,
+    "oe": 1.8,
+    "pp": 0.57
+   },
+   "runs": [
+    {
+     "name": "示波器",
+     "file": "N11_a.csv",
+     "pt": "rx",
+     "sup": "board"
+    }
+   ]
+  }
+ },
+ "N12": {
+  "case": {
+   "pn": "MS1190CA625M0000R",
+   "issue": "drop",
+   "bad": 4,
+   "total": 20,
+   "goal": 40,
+   "quote": "光模块放进 95 度温箱里跑，有几只过一阵就失锁，拿出来凉了又好了。常温怎么测都没事。",
+   "c": {
+    "oe": "vdd",
+    "ext": "diff100",
+    "rx": "none",
+    "ta": 95,
+    "inst": "pna",
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.79,
+    "idd": 163,
+    "oe": 1.79
+   },
+   "runs": [
+    {
+     "name": "常温",
+     "file": "N12_a.csv",
+     "jit": 20.0,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "chip": "3",
+     "board": "3",
+     "pt": "pin"
+    },
+    {
+     "name": "95 度",
+     "file": "N12_b.csv",
+     "jit": 36.2,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "chip": "3",
+     "board": "3",
+     "pt": "pin"
+    }
+   ]
+  }
+ },
+ "N13": {
+  "case": {
+   "pn": "MS1180AA312M5000R",
+   "issue": "drop",
+   "bad": 1,
+   "total": 30,
+   "perWeek": 2,
+   "quote": "终于抓到一次。掉钟的时候 OE 脚也掉下去了，我们判断是 OE 被干扰，准备在 OE 上加个电容。万用表量电源一直是 1.80V，没问题。",
+   "c": {
+    "oe": "vdd",
+    "ext": "diff100",
+    "rx": "none",
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.8,
+    "idd": 91,
+    "oe": 1.8
+   },
+   "runs": [
+    {
+     "name": "半夜抓到的",
+     "file": "N13_a.csv",
+     "state": "bad",
+     "pt": "pin",
+     "sup": "board"
+    }
+   ]
+  }
+ },
+ "N14": {
+  "case": {
+   "pn": "MS1130EA100M0000R",
+   "issue": "wave",
+   "bad": 10,
+   "total": 10,
+   "quote": "PCIe 参考时钟幅度大得离谱，还有台阶，SSD 有时候识别不到。手册上说这种输出不用外接端接的呀。",
+   "c": {
+    "oe": "",
+    "ext": "none",
+    "rx": "none",
+    "bw": 6,
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.8,
+    "idd": 88
+   },
+   "runs": [
+    {
+     "name": "接收端波形",
+     "file": "N14_a.csv",
+     "pt": "rx",
+     "sup": "board"
+    }
+   ]
+  }
+ },
+ "N15": {
+  "case": {
+   "pn": "MS1180CB625M0000R",
+   "issue": "jit",
+   "goal": 60,
+   "claim": 27,
+   "quote": "示波器上量的随机抖动 870fs，手册写 27fs，差了三十多倍，这怎么解释？",
+   "c": {
+    "oe": "vdd",
+    "ext": "diff100",
+    "rx": "none",
+    "bw": 8,
+    "inst": "scope",
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.8,
+    "idd": 90,
+    "oe": 1.8,
+    "pp": 1.18
+   },
+   "runs": [
+    {
+     "name": "示波器 TIE RJ",
+     "jit": 870,
+     "pt": "rx",
+     "sup": "board"
+    }
+   ]
+  }
+ },
+ "N16": {
+  "case": {
+   "pn": "MS1310BA312M5000R",
+   "issue": "start",
+   "bad": 2,
+   "total": 400,
+   "quote": "400 片里有 2 片每次上电都慢，系统报时钟丢失。电源和 OE 都量过，波形发你。换到别的板子上还是慢。",
+   "c": {
+    "oe": "",
+    "ext": "diff100",
+    "rx": "none",
+    "ta": 25,
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.8,
+    "idd": 152,
+    "oe": 1.77
+   },
+   "runs": [
+    {
+     "name": "慢的那片",
+     "file": "N16_a.csv",
+     "chip": "S1",
+     "board": "A",
+     "sup": "board",
+     "state": "bad"
+    },
+    {
+     "name": "好片 同一块板",
+     "file": "N16_b.csv",
+     "chip": "G1",
+     "board": "A",
+     "sup": "board",
+     "state": "ok"
+    },
+    {
+     "name": "慢的那片 另一块板",
+     "chip": "S1",
+     "board": "B",
+     "sup": "chip",
+     "state": "bad"
+    },
+    {
+     "name": "第二片慢的 另一块板",
+     "chip": "S2",
+     "board": "B",
+     "sup": "chip",
+     "state": "bad"
+    }
+   ]
+  }
+ },
+ "N17": {
+  "case": {
+   "pn": "MS1150BA312M5000R",
+   "issue": "jit",
+   "bad": 4,
+   "total": 4,
+   "goal": 40,
+   "claim": 22,
+   "quote": "SerDes 参考钟要求 40fs，现在接收端 68fs。电源那边说改一下 DC-DC 就行，是不是改完就能过？",
+   "c": {
+    "oe": "vdd",
+    "ext": "diff100",
+    "rx": "none",
+    "buf": 45,
+    "inst": "pna",
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.8,
+    "idd": 152,
+    "oe": 1.8,
+    "rip": 40,
+    "ripF": 2100
+   },
+   "runs": [
+    {
+     "name": "缓冲器后面",
+     "file": "N17_a.csv",
+     "jit": 68.2,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "spurs": "2.1M -84.0; 4.2M -94.6",
+     "chip": "1",
+     "board": "1",
+     "sup": "board",
+     "pt": "buf"
+    },
+    {
+     "name": "振荡器管脚",
+     "file": "N17_b.csv",
+     "jit": 51.2,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "spurs": "2.1M -84.2; 4.2M -95.0",
+     "chip": "1",
+     "board": "1",
+     "sup": "board",
+     "pt": "pin"
+    },
+    {
+     "name": "振荡器管脚 全部线性电源",
+     "file": "N17_c.csv",
+     "jit": 21.9,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "chip": "1",
+     "board": "1",
+     "sup": "all",
+     "pt": "pin"
+    }
+   ]
+  }
+ },
+ "N18": {
+  "case": {
+   "pn": "MS1180FA312M5000R",
+   "issue": "wave",
+   "total": 3,
+   "quote": "P 和 N 交叉的地方对不齐，差了十几个 ps，会不会影响后级？其他没发现异常，系统也在跑。",
+   "c": {
+    "oe": "vdd",
+    "ext": "none",
+    "rx": "none",
+    "bw": 8,
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.8,
+    "idd": 89,
+    "oe": 1.8
+   },
+   "runs": [
+    {
+     "name": "两根单端探头",
+     "file": "N18_a.csv",
+     "pt": "rx",
+     "sup": "board",
+     "state": "ok"
+    }
+   ]
+  }
+ },
+ "N19": {
+  "case": {
+   "pn": "MS1300BA156M2500R",
+   "issue": "drop",
+   "bad": 6,
+   "total": 40,
+   "perWeek": 9,
+   "quote": "40 块里有 6 块时有时无，冷机多一点。软件确认 OE 一直是输出高，没人动过它。",
+   "c": {
+    "oe": "mcu",
+    "oeV": 1.2,
+    "ext": "diff100",
+    "rx": "none",
+    "foot": "table"
+   },
+   "m": {
+    "vdd": 1.81,
+    "idd": 79,
+    "oe": 1.17,
+    "rip": 9
+   },
+   "runs": [
+    {
+     "name": "6 块异常板",
+     "state": "bad",
+     "sup": "board",
+     "chip": "原",
+     "board": "6"
+    },
+    {
+     "name": "异常板 换新片",
+     "state": "bad",
+     "sup": "board",
+     "chip": "新",
+     "board": "6"
+    }
+   ]
+  }
+ },
+ "N20": {
+  "case": {
+   "pn": "MS1150BA491M5200R",
+   "issue": "jit",
+   "goal": 40,
+   "claim": 22,
+   "quote": "手册 22fs，我们量出来 57fs。中间过了一颗时钟缓冲器，型号我要去查一下。能不能判断是不是你们片子的问题？",
+   "c": {
+    "oe": "vdd",
+    "ext": "diff100",
+    "inst": "pna"
+   },
+   "m": {
+    "vdd": 1.8
+   },
+   "runs": [
+    {
+     "name": "缓冲器输出",
+     "file": "N20_a.csv",
+     "jit": 57.1,
+     "lo": 12000,
+     "hi": 20000000.0,
+     "pt": "buf"
+    }
+   ]
+  }
+ }
+}

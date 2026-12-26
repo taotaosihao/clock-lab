@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "filename": "clock-link.kicad_pro",
+    "version": 3
+  },
+  "schematic": {
+    "legacy_lib_dir": "",
+    "legacy_lib_list": []
+  },
+  "sheets": [
+    [
+      "4f65f356-2f4e-51e0-8cce-1e544c7e7f55",
+      "Root"
+    ]
+  ],
+  "text_variables": {}
+}

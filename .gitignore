@@ -1,0 +1,12 @@
+# Generated HTML and static site output
+/diagnose.html
+/pn-studio.html
+/msd-clock-lab.html
+/site/
+
+# Local & OS artifacts
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+backup/

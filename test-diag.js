@@ -1,0 +1,6 @@
+// Runs every coded case of a folder through the rule engine: node test-diag.js [folder] [-v]
+const fs=require('fs'),M=require('./src/model.js'),PN=require('./src/studio-core.js');const d=JSON.parse(fs.readFileSync('research/data.json'));d.MS1300=JSON.parse(fs.readFileSync('research/ms1300/curves.json'));M.loadLib(d);const E=require('./src/diag.js')(M,PN);
+const dir=process.argv[2]&&process.argv[2]!=='-v'?process.argv[2]:'tests/known',v=process.argv.includes('-v'),T=JSON.parse(fs.readFileSync(dir+'/cases.json'));let bad=0;
+for(const[k,t]of Object.entries(T)){const X=structuredClone(t.case);for(const r of X.runs||[])if(r.file){Object.assign(r,E.readTable(fs.readFileSync(dir+'/'+r.file,'utf8')),{name:r.file.replace('.csv','')})}
+ const R=E.diagnose(X),top=R.finds[0]?.id,ids=R.finds.map(q=>q.id+'/'+q.lv+(q.side?'s':'')),ok=!t.want||(R.finds.filter(q=>q.lv===R.finds[0].lv).some(q=>q.id===t.want))&&(t.also||[]).every(i=>R.finds.some(q=>q.id===i&&q.lv>1));if(!ok)bad++;console.log(t.want?(ok?'ok  ':'FAIL'):'----',k,R.state,ids.join(' '));if(v){for(const q of R.finds)console.log('   ['+q.lv+']',q.title,'|',q.ev.join(' '),'| 测:',q.test,'| 改:',q.fix);console.log('   缺:',R.need.map(q=>q.q).join(' / '));for(const r of R.runs)console.log('   ',r.nm,E.runText(r))}}
+console.log(bad?bad+' failed':'all passed');process.exitCode=bad?1:0;

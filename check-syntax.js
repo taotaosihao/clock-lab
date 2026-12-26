@@ -1,0 +1,1 @@
+for(const f of['msd-clock-lab.html','pn-studio.html']){const h=require('fs').readFileSync(__dirname+'/'+f,'utf8');new (require('vm').Script)([...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n;'),{filename:f});console.log(f,'syntax ok')}
