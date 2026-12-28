@@ -28,13 +28,29 @@ sh deploy/site.sh
 python3 deploy/serve.py ./site 8090
 ```
 
+## 仿真结果能说明什么
+
+- 内置库共有 85 条数字化相噪曲线，来自 MS1130、MS1150、MS1300、MS4000 和 MS4022 的公开图。图中的尖峰宽度受像素限制。仿真台 CSV 第二列用于显示，第三列用于积分。校准目标是每张图上的 12 kHz–20 MHz RMS 抖动打印值。与打印值的残差只能检查校准一致性，不能证明单根杂散的功率、其他积分带宽或真实样片的精度。
+- 逐个移除内部载波频点，再用两侧曲线插值预测标准频带抖动。当前库的平均绝对相对误差和最大值分别为 MS1130 的 4.84% 和 15.71%（36 点），MS1150 的 2.45% 和 9.99%（35 点）。这组误差不适用于跨型号借用、射频换算或温度、样片分布模拟。
+- 时域页按 `fc/N` 到 `fc/2` 的频带逐格积分，低于 1 kHz 的部分按 −30 dB/十倍频外推，36 MHz 以上沿用底噪。周期抖动和相邻周期抖动分别对频格功率施加一阶和二阶差分权重。理论 RMS 与单次合成的统计值应分开看。单边带相噪转抖动公式可参阅 [ADI MT-008](https://www.analog.com/media/en/training-seminars/tutorials/mt-008.pdf)。
+- 仿真台导出的相噪数据可在 Studio 复算，差分波形可回到差分电路页对比。诊断页会排除能识别的仿真导出。去掉文件头、只保留数字后，工具无法确认来源。
+- PCIe 折叠上限采用 200 MHz，参考 [TI SNAA386 第 3.5 节](https://www.ti.com/lit/an/snaa386/snaa386.pdf)。本工具对仿真、数字化曲线和未覆盖 10 kHz–200 MHz 的数据仅标估算。Gen 1 峰峰值换算和 Gen 2–4 组合选择含假设，结果仅供工程筛查。
+
 ## 运行测试
 
 ```sh
+node test-simulation.js
+node test.js
+node test-studio.js
+node test-studio2.js
+node test-fixes.js
+node spice/run.js wasm
 node test-diag.js
 node test-twin.js
 node test-power.js
 ```
+
+`test-simulation.js` 复算曲线、插值误差、解析谱积分、FFT 合成和 CSV 往返。`research/fig43.json` 是 SiTime Studio 手册 Rev 1.0 图 4.3 的数字化曲线，已去除混叠。该组测试比较统一缩放后的结果，Gen 1 约 1.6 ps 与图示 1 ps 仍有差异。`research/rise-times.json` 记录 13 份手册电气特性表的文件名、页码和 20%–80% 边沿时间。可用 `PDF_TEXT_DIR=/path/to/text node test-fixes.js` 再核对同名的 `pdftotext -layout` 文本。
 
 ## 开源协议与第三方声明
 

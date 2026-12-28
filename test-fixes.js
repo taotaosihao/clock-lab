@@ -21,7 +21,26 @@ ck('shown curves vs all printed markers: median, 95 %',()=>{const e=[];for(const
 ck('jitter of every measured curve within 1 % of print',()=>{let w=0;for(const[k,a]of Object.entries(m.getLib()))for(const r of a)w=Math.max(w,Math.abs(m.curveJitter({L:r.L},r.f,12e3,2e7)/r.j-1));console.log('     worst',(w*100).toFixed(2)+' %');return w<.01||w});
 ck('published jitter maxima',()=>{const w={MS1130:[312.5,37,625,40],MS1135:[312.5,37,625,40],MS1500:[312.5,37,625,40],MS1220:[312.5,37,625,40],MS1300:[312.5,37,625,40],MS1150:[491.52,33,625,30],MS2508:[491.52,33,625,30],MS1240:[491.52,32,625,30],MS1310:[491.52,32,625,30],MS1510:[312.5,32,625,30]};return Object.entries(w).every(([k,v])=>m.PARTS[k].jm[v[0]]===v[1]&&m.PARTS[k].jm[v[2]]===v[3])});
 // rise time and OE letter straight from the datasheets
-ck('rise time per datasheet electrical table',()=>{const r=[];for(const f of fs.readdirSync(__dirname+'/research/pdf').filter(f=>/^MS(1|2[05]).*\.txt$/.test(f))){const k=f.slice(0,6),t=read('research/pdf/'+f).split('\n'),i=t.findIndex(l=>/Rise\/Fall/i.test(l));if(i<0||!m.PARTS[k])continue;const q=t.slice(i-3,i+5).join('\n').match(/\b(50|60)\s+(70|80)\b/);if(!q)continue;const v=+q[1];r.push([k,v,m.PARTS[k].tr])}console.log('    ',r.length,'datasheets matched by text search');return r.length>=12&&r.every(q=>q[1]===q[2])||r});
+// 20–80 % Output Rise/Fall Time, electrical characteristics. Verify both parts
+// in a shared datasheet. If the source texts are available, also re-read them.
+const rise=JSON.parse(read('research/rise-times.json'));
+ck('electrical rise times, typical and maximum',()=>{
+ const seen=new Set();
+ for(const {source,typ_ps,max_ps} of rise)for(const name of source.match(/MS\d{4}/g)){
+  const p=m.PARTS[name];if(p.tr!==typ_ps||p.trMax!==max_ps)return[name,p.tr,p.trMax,typ_ps,max_ps];
+  seen.add(name)
+ }
+ return rise.length===13&&seen.size===Object.values(m.PARTS).filter(p=>!p.rf).length
+});
+const pdf=process.env.PDF_TEXT_DIR||__dirname+'/research/pdf';
+if(process.env.PDF_TEXT_DIR||fs.existsSync(pdf))ck('rise time per datasheet electrical table',()=>{
+ for(const r of rise){
+  const t=fs.readFileSync(pdf+'/'+r.source.replace(/\.pdf$/,'.txt'),'utf8').split('\n'),i=t.findIndex(l=>/Rise\/Fall/i.test(l));
+  const q=i>=0&&t.slice(i-3,i+5).join('\n').match(/\b(50|60)\s+(70|80)\b/);
+  if(!q||+q[1]!==r.typ_ps||+q[2]!==r.max_ps)return[r.source,q]
+ }
+ return true
+});
 ck('every clock part has a rise time',()=>{const q=Object.entries(m.PARTS).filter(([k,p])=>!p.rf&&!(p.tr===50||p.tr===60)).map(q=>q[0]);return q.length===0||q});
 ck('formats F and G',()=>m.orderCode('MS1130','HCSL 内部端接','A',100,false)==='MS1130FA100M0000'&&m.orderCode('MS1130','LVPECL 直流偏置电阻','A',100,false)==='MS1130GA100M0000');
 ck('edge spurs identified in period jitter',()=>{const c=m.curve('A',155.52),a=m.edgeCalc(c.L,155.52)[1],b=m.edgeCalc(m.noSpur(c.L),155.52)[1],d=m.curve('B',625),q=m.edgeCalc(d.L,625)[1]/m.edgeCalc(m.noSpur(d.L),625)[1];return a/b>1.5&&q<1.1||[a,b,q]});

@@ -10,7 +10,8 @@ const CASE=(()=>{
  const edit=async(f,i=id)=>{const d=await open();if(!d||!i)return null;return new Promise(r=>{const t=d.transaction('cases','readwrite'),s=t.objectStore('cases'),q=s.get(i);let x=null;q.onsuccess=()=>{x=q.result||null;if(x){f(x);x.upd=Date.now();s.put(x)}};t.oncomplete=()=>r(x);t.onerror=t.onabort=()=>r(null)})};
  // what a result was based on; a different value later means the result is out of date
  const dig=r=>{let h=r.length;for(let i=0;i<r.length;i+=Math.max(1,r.length>>9))for(const v of r[i])h=(h*31+Math.round(v*1e13)%1e9)%1e9;return h},sig=(k,x)=>JSON.stringify(k==='tw'?[x.pn,x.c?.bw||'',!!x.c?.dsk,waves(x).map(r=>[r.pt||'',dig(r.rows)])]:[x.f0||'',x.goal||'',noise(x).map(r=>[r.rows?dig(r.rows):0,r.jit||'',r.lo||'',r.hi||'',r.spurs||''])]);
- const waves=x=>(x.runs||[]).filter(r=>r.kind==='wave'&&r.rows),noise=x=>(x.runs||[]).filter(r=>r.kind==='pn'||!r.kind&&r.jit);
+ // Older cases may have retained a simulation export with its column headings.
+ const waves=x=>(x.runs||[]).filter(r=>r.kind==='wave'&&r.rows&&!PN.recordIssue(r)),noise=x=>(x.runs||[]).filter(r=>!PN.recordIssue(r)&&(r.kind==='pn'||!r.kind&&r.jit));
  const url=(f,h='',i=id)=>f+(i?'?c='+encodeURIComponent(i):'')+(h?'#'+h:'');
  const file=location.pathname.split('/').pop()||'diagnose.html';let cur=(NAV.flat().find(q=>q[1]===file)||[])[0];
  const links=()=>{for(const a of document.querySelectorAll('.gn [data-n]')){const k=a.dataset.n,f=NAV.flat().find(q=>q[0]===k)[1];a.href=url(f,f==='diagnose.html'?k:'');if(k===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}};

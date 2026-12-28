@@ -1,11 +1,11 @@
-// Pure models. Every constant carries its public source; assumptions are marked ASSUME.
+// Pure models. The trace library is digitised and calibrated, not raw analyser data.
 const C0=299792458, X0=3, X1=Math.log10(4e7), NPT=785, TAU=2*Math.PI;
-// core: A = MS1130 measured library, B = MS1150 measured library. Datasheet phase-noise tables are identical inside each group.
-// tr: typical 20-80 % rise time, ps. jm: published 12 kHz-20 MHz maximum in fs by MHz. tmax: ambient limit where it is not 105 C.
-const XO={psrr:-110,rip:[5e5,1e7],tr:50}, V={psrr:-114,rip:[5e4,1e6],tr:50}, T6={tr:60}, JA_={312.5:37,625:40}, JB_={491.52:33,625:30}, JB2={491.52:32,625:30};
+// core: A = MS1130 measured library, B = MS1150 measured library. Other parts in the same group use these as estimates.
+// tr, trMax: typical and maximum 20-80 % rise time, ps. jm: published 12 kHz-20 MHz maximum in fs by MHz. tmax: ambient limit where it is not 105 C.
+const XO={psrr:-110,rip:[5e5,1e7],tr:50,trMax:70}, V={psrr:-114,rip:[5e4,1e6],tr:50,trMax:70}, T6={tr:60,trMax:80}, JA_={312.5:37,625:40}, JB_={491.52:33,625:30}, JB2={491.52:32,625:30};
 const PARTS={
  MS1130:{core:'A',kind:'DSO',lim:[10,1000],pkg:'2.5×2.0',ja:90,...XO}, MS1180:{core:'A',kind:'DSO',lim:[10,1000],pkg:'2.0×1.6',ja:110,...XO},
- MS1135:{core:'A',kind:'DSO',lim:[10,1000],pkg:'2.5×2.0',ja:90,vdd:[2.375,3.3,3.465],rip:[1e3,1e7],psrr:0,tr:50},
+ MS1135:{core:'A',kind:'DSO',lim:[10,1000],pkg:'2.5×2.0',ja:90,vdd:[2.375,3.3,3.465],rip:[1e3,1e7],psrr:0,tr:50,trMax:70},
  MS1133:{core:'A',kind:'DSO',dual:1,lim:[10,1000],pkg:'2.5×2.0',ja:90,...XO,...T6}, MS1183:{core:'A',kind:'DSO',dual:1,lim:[10,1000],pkg:'2.0×1.6',ja:110,...XO,...T6},
  MS1153:{core:'B',kind:'DSO',dual:1,lim:[20,2200],pkg:'2.5×2.0',ja:90,...XO,...T6}, MS1193:{core:'B',kind:'DSO',dual:1,lim:[20,2200],pkg:'2.0×1.6',ja:110,...XO,...T6},
  MS1150:{core:'B',kind:'DSO',lim:[20,2200],pkg:'2.5×2.0',ja:90,...XO}, MS1190:{core:'B',kind:'DSO',lim:[20,2200],pkg:'2.0×1.6',ja:110,...XO},
@@ -35,21 +35,36 @@ function curve(core,f){const a=LIB[core],n=a.length;if(n===1&&f>=675&&f<=22000){
  const hit=a.find(r=>Math.abs(r.f-f)<1e-6);if(hit)return{L:hit.L,D:hit.D,measured:true,inst:hit.j,near:[hit.f],from:[hit.src]};
  let i=0;while(a[i+1].f<f)i++;const p=a[i],q=a[i+1],t=Math.log(f/p.f)/Math.log(q.f/p.f),mix=c=>{const o=new Float64Array(NPT);for(let k=0;k<NPT;k++)o[k]=(1-t)*(p[c][k]-20*Math.log10(p.f))+t*(q[c][k]-20*Math.log10(q.f))+20*Math.log10(f);return o},L=mix('L');
  return{L,D:mix('D'),measured:false,near:[p.f,q.f],from:[...new Set([p.src,q.src])]}}
-// What a curve is worth for part n. own: every trace used was published for this very part. Only 'measured' may carry a verdict.
-function basis(n,c){const own=c.from.every(s=>s===n),src=c.from.join('、');if(own&&c.measured)return{k:'measured',own,t:'实测曲线',s:`${n} ${c.near[0]} MHz`};if(c.scaled)return{k:'scaled',own,t:'换算',s:`由 ${c.near[0]} MHz 按 20·log(f)`};
+// What a curve is worth for part n. own: every trace used was published for this very part. 'measured' describes the source image, not the simulated result.
+function basis(n,c){const own=c.from.every(s=>s===n),src=c.from.join('、');if(own&&c.measured)return{k:'measured',own,t:'公开图校准',s:`${n} ${c.near[0]} MHz`};if(c.scaled)return{k:'scaled',own,t:'换算',s:`由 ${c.near[0]} MHz 按 20·log(f)`};
  return{k:own?'interpolated':'borrowed',own,t:own?'插值':'借用 '+c.from.filter(s=>s!==n).join('、'),s:c.measured?`${src} ${c.near[0]} MHz 曲线,估算`:`${c.near[0]} 与 ${c.near[1]} MHz 之间${own?'':',估算'}`}}
 // RMS jitter in fs of an SSB L(f) function, integrated trapezoidally on a dense log grid
 function jitter(fn,fMHz,lo,hi,n=3000){const a=Math.log10(lo),b=Math.log10(hi);let s=0,pf=lo,ps=10**(fn(a)/10);
  for(let i=1;i<=n;i++){const l=a+(b-a)*i/n,f=10**l,S=10**(fn(l)/10);s+=(S+ps)/2*(f-pf);pf=f;ps=S}
  return Math.sqrt(2*s)/(TAU*fMHz*1e6)*1e15}
-// Same for a sampled trace, but exact: every segment between two samples is a power law. A narrower band can never give more jitter.
-function traceJitter(L,fMHz,lo,hi){const a=Math.log10(lo),b=Math.log10(hi),x=[a];for(let i=0;i<NPT;i++){const l=xAt(i);if(l>a&&l<b)x.push(l)}x.push(b);let s=0;for(let i=1;i<x.length;i++){const p=10**(sample(L,x[i-1])/10)*10**x[i-1],h=(x[i]-x[i-1])*Math.LN10,u=(sample(L,x[i])-sample(L,x[i-1]))*Math.LN10/10+h;s+=Math.abs(u)<1e-12?p*h:p*h*Math.expm1(u)/u}return Math.sqrt(2*s)/(TAU*fMHz*1e6)*1e15}
+// Integrate f^order * L_linear(f) in adjacent bands. Split at every trace knot,
+// including the change of slope at 1 kHz. Each segment is a power law.
+function traceIntegral(L,lo,order=0){
+ let a=Math.log10(lo),i=0,level=sample(L,a);
+ while(i<NPT&&xAt(i)<=a)i++;
+ return hi=>{
+  const end=Math.log10(hi);let sum=0;
+  while(a<end){
+   const b=i<NPT?Math.min(end,xAt(i)):end,next=sample(L,b);
+   const h=(b-a)*Math.LN10,u=(next-level)*Math.LN10/10+(1+order)*h;
+   sum+=10**(level/10+(1+order)*a)*h*(Math.abs(u)<1e-12?1:Math.expm1(u)/u);
+   a=b;level=next;if(i<NPT&&a===xAt(i))i++;
+  }
+  return sum
+ }
+}
+function traceJitter(L,fMHz,lo,hi){return Math.sqrt(2*traceIntegral(L,lo)(hi))/(TAU*fMHz*1e6)*1e15}
 const curveJitter=(c,f,lo,hi)=>traceJitter(c.L,f,lo,hi);
 // Supply-ripple spur: datasheet level at 50 mVpp / 312.5 MHz. Linear in ripple; ASSUME delay modulation, so +20log(fc/312.5)
 // MS1135 publishes the spur level against ripple frequency; the others give one number for a band.
 const PS1135=[[1e3,-105],[5e3,-125],[1e4,-133],[5e4,-150],[1e5,-155],[1e6,-161],[1e7,-164]];
 const psTab=x=>{const t=PS1135;if(x<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(x<=t[i][0]){const u=Math.log(x/t[i-1][0])/Math.log(t[i][0]/t[i-1][0]);return t[i-1][1]*(1-u)+t[i][1]*u}return t[t.length-1][1]};
-const spurLevel=(p,mv,f,fr)=>p.psrr==null||!(mv>0)||!(fr>0)?null:(p.psrr===0?psTab(fr):p.psrr)+20*Math.log10(mv/50)+20*Math.log10(f/312.5);
+const spurLevel=(p,mv,f,fr)=>p.psrr==null||!(mv>0&&f>0&&fr>=p.rip[0]&&fr<=p.rip[1])?null:(p.psrr===0?psTab(fr):p.psrr)+20*Math.log10(mv/50)+20*Math.log10(f/312.5);
 const spurJitter=(dbc,f)=>dbc==null?0:Math.sqrt(2*10**(dbc/10))/(TAU*f*1e6)*1e15;
 const rss=(...a)=>Math.sqrt(a.reduce((s,x)=>s+x*x,0));
 // Jitter attenuator. ASSUME 1st-order loop (datasheet: <0.1 dB peaking), H=1/(1+jf/BW)
@@ -95,7 +110,7 @@ function floorTrace(L){const n=L.length,b=new Float64Array(n),o=Float64Array.fro
 function acquire(L,shift,avg,corr,rand){const n=L.length,out=new Float64Array(n),med=floorTrace(L);
  for(let i=0;i<n;i++){let s=0,c=0;for(let k=Math.max(0,i-6);k<=Math.min(n-1,i+6);k++){s+=med[k];c++}const base=s/c,ex=L[i]-base,f=xAt(i),M=Math.max(1,avg)*(f<4?6:f<5?14:f<6?30:120)*Math.sqrt(Math.max(1,corr)/100+.5);
   out[i]=(ex>2?10*Math.log10(10**((base+shift)/10)+10**(L[i]/10)-10**(base/10)):base+shift)+rand.n()*4.34/Math.sqrt(M)}return out}
-function residFM(L,lo,hi){let s=0,pf=lo,ps;const g=l=>10**(sample(L,l)/10)*10**(2*l),a=Math.log10(lo),b=Math.log10(hi);ps=g(a);for(let i=1;i<=3000;i++){const l=a+(b-a)*i/3000,f=10**l,q=g(l);s+=(q+ps)/2*(f-pf);pf=f;ps=q}return Math.sqrt(2*s)}
+function residFM(L,lo,hi){return Math.sqrt(2*traceIntegral(L,lo,2)(hi))}
 // ---- time domain: edges with the phase-noise spectrum of the device ----
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}for(let l=2;l<=n;l<<=1){const a=TAU/l,h=l>>1,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=l){let r=1,m=0;for(let k=0;k<h;k++){const p=i+k,q=p+h,x=re[q]*r-im[q]*m,y=re[q]*m+im[q]*r;re[q]=re[p]-x;im[q]=im[p]-y;re[p]+=x;im[p]+=y;const t=r*wr-m*wi;m=r*wi+m*wr;r=t}}}}
 // Noise floor beyond the measured span: median of the last half octave, so an edge spur is not extended
@@ -104,13 +119,35 @@ const floorOf=L=>{const w=Array.from(L.slice(NPT-52)).sort((a,b)=>a-b);return w[
 const noSpur=L=>{const o=new Float64Array(NPT);for(let i=0;i<NPT;i++){const h=Math.min(14,i,NPT-1-i),w=Array.from(L.slice(i-h,i+h+1)).sort((a,b)=>a-b),m=w[h];o[i]=Math.min(L[i],m+1)}return o};
 // ASSUME: beyond TAIL the spectrum is a flat floor. The last 4 MHz of the screenshots hold edge spurs that no instrument reading calibrates.
 const TAIL=3.6e7;
-function edgeCalc(L,fMHz,N=1<<17,tail=TAIL){const fc=fMHz*1e6,df=fc/N,fl=floorOf(L);let a=0,b=0,c=0;for(let k=1;k<=N/2;k++){const f=k*df,S=2*10**((f>=tail?fl:sample(L,Math.log10(f)))/10)*df/(TAU*fc)**2,s=Math.sin(Math.PI*k/N)**2;a+=S;b+=S*4*s;c+=S*16*s*s}return[a,b,c].map(Math.sqrt)}
-function edges(L,fMHz,seed,N=1<<17,tail=TAIL){const fc=fMHz*1e6,df=fc/N,r=rng(seed+77),re=new Float64Array(N),im=new Float64Array(N);let vT=0,vP=0,vC=0;const fl=floorOf(L);
- for(let k=1;k<=N/2;k++){const f=k*df,S=2*10**((f>=tail?fl:sample(L,Math.log10(f)))/10)*df/(TAU*fc)**2,a=Math.sqrt(S)/2,x=r.n()*a,y=r.n()*a,w=k===N/2?0:1;re[k]=x;im[k]=y*w;re[N-k]=re[k];im[N-k]=-im[k];const s2=Math.sin(Math.PI*k/N)**2;vT+=S;vP+=S*4*s2;vC+=S*16*s2*s2}
+// Each FFT bin receives the integral over its nearest-frequency cell clipped
+// to [df, fc/2]. Sampling just the centre overweights steep close-in noise.
+function edgeCalc(L,fMHz,N=1<<17,tail=TAIL,put){
+ const fc=fMHz*1e6,df=fc/N,integrate=traceIntegral(L,df),floor=10**(floorOf(L)/10),scale=2/(TAU*fc)**2;
+ let a=0,b=0,c=0,lo=df;
+ for(let k=1;k<=N/2;k++){
+  const hi=Math.min((k+.5)*df,fc/2);
+  const power=(lo<tail?integrate(Math.min(hi,tail)):0)+floor*Math.max(0,hi-Math.max(lo,tail));
+  const S=power*scale,w=4*Math.sin(Math.PI*k/N)**2;
+  a+=S;b+=S*w;c+=S*w*w;
+  if(put)put(k,S);
+  lo=hi
+ }
+ return[a,b,c].map(Math.sqrt)
+}
+function edges(L,fMHz,seed,N=1<<17,tail=TAIL){const fc=fMHz*1e6,df=fc/N,r=rng(seed+77),re=new Float64Array(N),im=new Float64Array(N);
+ const calc=edgeCalc(L,fMHz,N,tail,(k,S)=>{
+  // Nyquist is a single real coefficient. Other bins share power with their conjugate.
+  if(k===N/2){re[k]=Math.sqrt(S)*r.n();return}
+  const a=Math.sqrt(S)/2;re[k]=re[N-k]=r.n()*a;im[k]=r.n()*a;im[N-k]=-im[k]
+ });
  fft(re,im);const st=(g,n)=>{let s=0,q=0,lo=1/0,hi=-1/0;for(let i=0;i<n;i++){const v=g(i);s+=v;q+=v*v;if(v<lo)lo=v;if(v>hi)hi=v}const m=s/n;return{rms:Math.sqrt(q/n-m*m),pp:hi-lo}};
- return{tie:re,df,N,T:1/fc,TIE:st(i=>re[i],N),PER:st(i=>re[i+1]-re[i],N-1),C2C:st(i=>re[i+2]-2*re[i+1]+re[i],N-2),calc:[vT,vP,vC].map(Math.sqrt)}}
+ return{tie:re,df,N,T:1/fc,TIE:st(i=>re[i],N),PER:st(i=>re[i+1]-re[i],N-1),C2C:st(i=>re[i+2]-2*re[i+1]+re[i],N-2),calc}}
 // ---- power-up ---- datasheet: tPWR 10 ms, OE 20/3 us; design guide: oscillates 2 ms after VDD(min), +-1 ppm at 10 ms; JA: signal 10 ms, lock 10 ms
-function startup(o){const v=t=>Math.min(1,t/o.ramp)*1.8,tv=o.ramp*1.71/1.8,t9=o.ramp*.9,osc=tv+2,set=t9+10,e0=20,tau=(set-osc)/Math.log(e0),ja=o.ja,sig=Math.max(o.sig||0,osc),lock=sig+10;
- const err=t=>t<osc?null:ja&&t>=sig?Math.sign(o.ref-0||1)*Math.max(1e-4,(Math.abs(o.ref)+20)*Math.exp(-(t-sig)/(10/Math.log((Math.abs(o.ref)+20)/.01)))):e0*Math.exp(-(t-osc)/tau);
+function startup(o){const v=t=>Math.min(1,t/o.ramp)*1.8,tv=o.ramp*1.71/1.8,t9=o.ramp*.9,osc=tv+2,set=t9+10,e0=20,tau=(set-osc)/Math.log(e0),ja=o.ja,sig=o.sig,lock=ja?sig+10:null;
+ // MS1500/MS1510 rev 0.2, Fig. 20. TSIG is a minimum, TLOCK a maximum.
+ const minSig=t9+10;
+ if(ja&&!(sig>=minSig))return{error:`参考时钟须在 VDD 达到 90% 后至少 10 ms 出现。当前最早为 ${+minSig.toPrecision(12)} ms。`};
+ const initial=ja?Math.abs(o.ref)+e0:e0;
+ const err=t=>t<(ja?sig:osc)?null:ja?initial*Math.exp(-(t-sig)*Math.log(initial/.01)/10):e0*Math.exp(-(t-osc)/tau);
  const ok=ja?lock:set,oe=o.oe,en=Math.max(oe,osc)+.02;return{v,tv,osc,set,lock,ok,en,valid:Math.max(ok,en),err,early:en<ok}}
 if(typeof module!=='undefined')module.exports={FCODE,FMT,IDD,basis,traceJitter,TAIL,PARTS,loadLib,curve,curveJitter,jitter,jaModel,spurLevel,spurJitter,rss,bufJ,thermal,orderCode,fmcw,beatSpectrum,unit,ppmAt,noiseShift,acquire,edges,startup,sample,rng,residFM,xAt,INL,floorOf,floorTrace,noSpur,edgeCalc,orderDual,getLib:()=>LIB};

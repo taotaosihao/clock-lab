@@ -48,12 +48,22 @@ function analyse(p,raw){const q=plan(p),T=q.T,r=ramp(p),t=raw.t,d=raw.rxp.map((v
  // reflected step seen at the sender, when the round trip fits between two edges
  const rt=2*Math.min(p.tdp,p.tdn);if(!sk&&rt>1.2*r&&rt+1.2*r<T/2){const z=q.start+T/4;const k=(at(t,dx,z+rt+.6*r)-at(t,dx,z+rt-.6*r));o.echo=k}else o.echo=null;return o}
 // CSV from KiCad or this page. Time in the first column; names decide the rest.
-function parseWave(txt){const L=txt.replace(/^\ufeff/,'').split(/\r?\n/).filter(l=>l.trim()&&l[0]!=='#'),sep=L[0].includes(';')?';':L[0].includes('\t')?'\t':',',cut=l=>l.split(sep).map(c=>c.trim().replace(/^"|"$/g,'')),H=cut(L[0]).map(h=>h.toLowerCase()),num=c=>Number(sep===','?c:c.replace(',','.')),R=L.slice(1).map(cut).map(r=>r.map(num)).filter(r=>isFinite(r[0])&&r[0]!==null);
- if(!/time|时间/.test(H[0])||R.length<10)throw Error('没有读到波形。第一列须为时间,且至少有 10 行数据。');const find=(...k)=>H.findIndex((h,i)=>i&&k.some(x=>h.replace(/[^a-z0-9_]/g,'').replace(/^v/,'')===x));
+function parseWave(txt){
+ const L=txt.replace(/^\ufeff/,'').split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&l[0]!=='#');
+ if(L.length<11)throw Error('第一列须为时间，且至少有 10 行数据。');
+ const sep=L[0].includes(';')?';':L[0].includes('\t')?'\t':',',cut=l=>l.split(sep).map(c=>c.trim().replace(/^"|"$/g,'').trim());
+ const H=cut(L[0]).map(h=>h.toLowerCase()),scale=H.map(()=>1);
+ const time=H[0].match(/^(?:time|时间)(?:[ _(\[]+([a-zµμ]+)[)\]]?)?$/);
+ const units={s:1,sec:1,ms:1e-3,us:1e-6,'µs':1e-6,'μs':1e-6,ns:1e-9,ps:1e-12};
+ if(!time||!Object.hasOwn(units,time[1]||'s'))throw Error('第一列须为时间，请标明 s、ms、µs、ns 或 ps。');
+ scale[0]=units[time[1]||'s'];
+ for(let i=1;i<H.length;i++)H[i]=H[i].replace(/[ _(\[]+(mv|v)[)\]]?$/,(m,u)=>{scale[i]=u==='mv'?1e-3:1;return ''});
+ const R=L.slice(1).map(cut).map(row=>row.map((c,i)=>c?Number(sep===','?c:c.replace(',','.'))*scale[i]:NaN));
+ const find=(...k)=>H.findIndex((h,i)=>i&&k.some(x=>h.replace(/[^a-z0-9_]/g,'').replace(/^v/,'')===x));
  const col=i=>R.map(r=>r[i]),out={t:col(0)},a=find('rxp','rp','lp'),b=find('rxn','rn','ln');if(a>0&&b>0){out.rxp=col(a);out.rxn=col(b);out.d=out.rxp.map((v,i)=>v-out.rxn[i]);const c=find('txp','tp'),e=find('txn','tn');if(c>0&&e>0){out.txp=col(c);out.txn=col(e)}}
  else if(H.filter(Boolean).length===2)out.d=col(1);else throw Error('没有找到接收端两路波形。列名应为 V(/rxp) 和 V(/rxn),或只导出一列差分电压。');
- for(const k of Object.keys(out))if(out[k].some(v=>!isFinite(v)))throw Error('波形中有无法识别的数值。');for(let i=1;i<out.t.length;i++)if(out.t[i]<out.t[i-1])throw Error('时间列须逐行递增。');return out}
+ for(const k of Object.keys(out))if(out[k].some(v=>!isFinite(v)))throw Error('波形中有无法识别的数值。');for(let i=1;i<out.t.length;i++)if(out.t[i]<=out.t[i-1])throw Error('时间列须逐行递增。');return out}
 // Largest difference between two differential waveforms after aligning a rising zero crossing, relative to the swing of b
-function compare(ta,da,tb,db,T){const x=cross(ta,da,0,1,ta[0]+.1*T),y=cross(tb,db,0,1,tb[0]+.1*T),[l,h]=range(db);if(!isFinite(x)||!isFinite(y))return{aligned:false,shift:NaN,max:NaN,n:0};let m=0,n=0;const S=ta.map(v=>v-x+y);for(let i=0;i<S.length;i++){let u=S[i];while(u>tb[tb.length-1])u-=T;while(u<tb[0])u+=T;if(u>tb[tb.length-1])continue;m=Math.max(m,Math.abs(da[i]-at(tb,db,u)));n++}return{aligned:n>0,shift:y-x,max:m/(h-l),n}}
+function compare(ta,da,tb,db,T){const x=cross(ta,da,0,1,ta[0]+.1*T),y=cross(tb,db,0,1,tb[0]+.1*T),[l,h]=range(db);if(!isFinite(x)||!isFinite(y))return{aligned:false,shift:NaN,max:NaN,n:0};let m=0,n=0;const S=ta.map(v=>v-x+y);for(let i=0;i<S.length;i++){let u=S[i];if(u>tb.at(-1)||u<tb[0])u=tb[0]+((u-tb[0])%T+T)%T;if(u>tb[tb.length-1])continue;m=Math.max(m,Math.abs(da[i]-at(tb,db,u)));n++}return{aligned:n>0,shift:y-x,max:m/(h-l),n}}
 return{BASE,PRESET,LIM,check,plan,netlist,nodes,analyse,parseWave,compare,cross,at,tauOf,ramp,open}})();
 if(typeof module!=='undefined')module.exports=CKT;

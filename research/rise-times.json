@@ -1,0 +1,15 @@
+[
+  {"source": "MS1130_MS1180_XO_Rev0.2-1.pdf", "page": 6, "typ_ps": 50, "max_ps": 70},
+  {"source": "MS1133_MS1183_XO_Rev0.2.pdf", "page": 7, "typ_ps": 60, "max_ps": 80},
+  {"source": "MS1135_XO_Rev0.3.pdf", "page": 6, "typ_ps": 50, "max_ps": 70},
+  {"source": "MS1150_MS1190_XO_Rev0.2-1.pdf", "page": 6, "typ_ps": 50, "max_ps": 70},
+  {"source": "MS1153_MS1193_XO_Rev0.2.pdf", "page": 7, "typ_ps": 60, "max_ps": 80},
+  {"source": "MS1220_VCO_Rev0.2.pdf", "page": 6, "typ_ps": 50, "max_ps": 70},
+  {"source": "MS1240_VCO_Rev0.2.pdf", "page": 6, "typ_ps": 50, "max_ps": 70},
+  {"source": "MS1300_TCO_Rev0.2.pdf", "page": 6, "typ_ps": 50, "max_ps": 70},
+  {"source": "MS1310_TCO_Rev0.2.pdf", "page": 6, "typ_ps": 50, "max_ps": 70},
+  {"source": "MS1500_JA_Rev0.2.pdf", "page": 7, "typ_ps": 60, "max_ps": 80},
+  {"source": "MS1510_JA_Rev0.2.pdf", "page": 7, "typ_ps": 60, "max_ps": 80},
+  {"source": "MS2008_Clockgen_Rev0.2.pdf", "page": 7, "typ_ps": 60, "max_ps": 80},
+  {"source": "MS2508_JA_Clockgen_Rev0.2.pdf", "page": 7, "typ_ps": 60, "max_ps": 80}
+]
